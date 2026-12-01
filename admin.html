@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — ShieldCheck</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shieldbot.css') }}">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body>
+    <div class="admin-shell">
+
+        <!-- ── TOP NAV ─────────────────────────────────────────── -->
+        <header class="admin-topbar">
+            <div class="brand">
+                <div class="brand-icon">⚙</div>
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p>Logged in as <strong>{{ current_user.username }}</strong> (Administrator)</p>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <a href="/" class="btn btn-accent">🛡 Scanner</a>
+                <a href="/logout" class="btn btn-ghost">Logout</a>
+                <button id="themeToggle" class="icon-btn" title="Toggle Dark / Light Theme" aria-label="Toggle theme">
+                    <span id="themeIcon">☀️</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ── KPI CARDS ──────────────────────────────────────── -->
+        <section class="kpi-grid">
+            <article class="card kpi-card">
+                <span class="kpi-label">Total Users</span>
+                <strong class="kpi-value kpi-cyan">{{ total_users }}</strong>
+            </article>
+            <article class="card kpi-card">
+                <span class="kpi-label">Total Scans Run</span>
+                <strong class="kpi-value kpi-green">{{ total_scans }}</strong>
+            </article>
+            <article class="card kpi-card">
+                <span class="kpi-label">Average Security Score</span>
+                <strong class="kpi-value
+                    {% if average_score >= 80 %}kpi-green
+                    {% elif average_score >= 50 %}kpi-yellow
+                    {% else %}kpi-red{% endif %}">
+                    {{ average_score }} / 100
+                </strong>
+            </article>
+            <article class="card kpi-card">
+                <span class="kpi-label">Recent Scans (shown)</span>
+                <strong class="kpi-value kpi-yellow">{{ all_scans|length }}</strong>
+            </article>
+        </section>
+
+        <!-- ── USER MANAGEMENT TABLE ──────────────────────────── -->
+        <section class="card">
+            <h2>👥 Registered Users</h2>
+            {% if users %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Registered At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ u.id }}</td>
+                            <td><strong>{{ u.username }}</strong></td>
+                            <td>{{ u.email }}</td>
+                            <td>
+                                <span class="badge badge-{{ u.role }}">{{ u.role }}</span>
+                            </td>
+                            <td>{{ u.created_at }}</td>
+                            <td>
+                                {% if u.id != current_user.id %}
+                                <form class="delete-form"
+                                      method="POST"
+                                      action="/admin/delete-user/{{ u.id }}"
+                                      onsubmit="return confirm('Delete user {{ u.username }}? All their scan logs will also be removed.');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                                {% else %}
+                                <span style="color:var(--muted);font-size:.78rem;">You</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-note">No users registered yet.</p>
+            {% endif %}
+        </section>
+
+        <!-- ── SCAN ACTIVITY LOG ──────────────────────────────── -->
+        <section class="card">
+            <h2>📋 Recent Scan Activity (Last 50)</h2>
+            {% if all_scans %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>User</th>
+                            <th>Target</th>
+                            <th>Score</th>
+                            <th>Risk Level</th>
+                            <th>Findings</th>
+                            <th>High</th>
+                            <th>Medium</th>
+                            <th>Low</th>
+                            <th>Scanned At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in all_scans %}
+                        <tr>
+                            <td>{{ s.id }}</td>
+                            <td><strong>{{ s.username }}</strong></td>
+                            <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;">{{ s.target }}</td>
+                            <td class="score-cell
+                                {% if s.overall_score >= 80 %}score-high
+                                {% elif s.overall_score >= 50 %}score-medium
+                                {% else %}score-low{% endif %}">
+                                {{ s.overall_score }}/100
+                            </td>
+                            <td>
+                                {% if 'High' in s.risk_level %}
+                                    <span class="badge badge-high">{{ s.risk_level }}</span>
+                                {% elif 'Moderate' in s.risk_level %}
+                                    <span class="badge badge-medium">{{ s.risk_level }}</span>
+                                {% else %}
+                                    <span class="badge badge-pass">{{ s.risk_level }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ s.findings_count }}</td>
+                            <td style="color:#fca5a5;font-weight:600;">{{ s.high_count }}</td>
+                            <td style="color:#fcd34d;font-weight:600;">{{ s.medium_count }}</td>
+                            <td style="color:#93c5fd;font-weight:600;">{{ s.low_count }}</td>
+                            <td>{{ s.scanned_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-note">No scans have been recorded yet. Run your first scan on the scanner page.</p>
+            {% endif %}
+        </section>
+
+    </div>
+    <script src="{{ url_for('static', filename='js/shieldbot.js') }}"></script>
+</body>
+</html>
