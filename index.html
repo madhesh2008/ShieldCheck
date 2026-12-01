@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShieldCheck — AI-Powered Vulnerability Detection & Security Scanner</title>
+  
+  <!-- Favicon / Brand Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2339FF88' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='m9 12 2 2 4-4'/></svg>">
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            neon: '#39FF88',
+            emerald: '#00C878',
+            deepBlack: '#080B0A',
+            darkBg: '#101513',
+            cardBg: '#171E1B',
+            cardBorder: '#232D28',
+            cyberGrey: '#89948E',
+            lightGrey: '#D5DED8',
+            warnOrange: '#FFB547',
+            dangerRed: '#FF5B63',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- ShieldCheck Design System Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/shieldcheck.css') }}">
+
+  <!-- React 18 & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+
+  <!-- Babel Standalone (in-browser JSX compiler) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Chart.js for data visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-[#101513] text-white">
+  <!-- React App Root Container -->
+  <div id="root">
+    <!-- Initial Loading State while React mounts -->
+    <div class="min-h-screen bg-[#101513] flex flex-col items-center justify-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#39FF88] to-[#00C878] flex items-center justify-center text-[#080B0A] shadow-lg shadow-[#39FF88]/30 animate-pulse">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="text-center">
+        <h3 class="font-extrabold text-white text-lg tracking-wider font-mono">SHIELDCHECK</h3>
+        <p class="text-xs text-[#89948E] mt-1">Initializing Security Scanner Engine...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ShieldCheck React Application -->
+  <script type="text/babel" src="{{ url_for('static', filename='js/shieldcheck-app.js') }}"></script>
+</body>
+</html>
